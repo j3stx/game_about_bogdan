@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Богдан: Горное Летнее Приключение</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #a9d6e5;
+            overflow: hidden;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            user-select: none;
+        }
+        canvas {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        canvas.visible {
+            display: block;
+        }
+
+        #startMenu {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            background: linear-gradient(180deg, #a4d2e6 0%, #cbe3ed 50%, #559c3d 100%);
+            z-index: 10;
+            padding: 24px;
+            text-align: center;
+        }
+
+        #startMenu.hidden {
+            display: none;
+        }
+
+        #startMenu h1 {
+            margin: 0;
+            max-width: 720px;
+            color: #2b414d;
+            font-size: clamp(1.6rem, 4vw, 2.6rem);
+            line-height: 1.3;
+            text-shadow: 0 2px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        #startMenu p {
+            margin: 0;
+            max-width: 640px;
+            color: #1c2a32;
+            font-size: clamp(1rem, 2.5vw, 1.35rem);
+            line-height: 1.5;
+        }
+
+        #startBtn {
+            margin-top: 12px;
+            padding: 18px 56px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #7cb342 0%, #558b2f 100%);
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #33691e, 0 12px 24px rgba(0, 0, 0, 0.25);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        #startBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 0 #33691e, 0 14px 28px rgba(0, 0, 0, 0.3);
+        }
+
+        #startBtn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #33691e, 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        #comicIntro {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(255, 193, 7, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 87, 34, 0.12) 0%, transparent 35%),
+                #fff8e1;
+            overflow-y: auto;
+        }
+
+        #comicIntro.hidden {
+            display: none;
+        }
+
+        .comic-book {
+            width: min(680px, 96vw);
+            background: #fff;
+            border: 5px solid #111;
+            box-shadow: 10px 10px 0 #111;
+            padding: 20px;
+        }
+
+        .comic-title {
+            margin: 0 0 16px;
+            text-align: center;
+            font-family: 'Comic Sans MS', 'Segoe UI', cursive;
+            font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+            font-weight: 900;
+            color: #111;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .comic-panel {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            animation: comicPop 0.35s ease;
+        }
+
+        .comic-panel.active {
+            display: flex;
+        }
+
+        @keyframes comicPop {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .comic-photo-wrap {
+            border: 4px solid #111;
+            background: #eee;
+            overflow: hidden;
+            aspect-ratio: 4 / 5;
+            max-height: 340px;
+        }
+
+        .comic-photo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+
+        .comic-bubble {
+            position: relative;
+            padding: 16px 18px;
+            background: #fff;
+            border: 3px solid #111;
+            border-radius: 18px;
+            font-family: 'Comic Sans MS', 'Segoe UI', cursive;
+            font-size: clamp(1rem, 2.5vw, 1.15rem);
+            line-height: 1.45;
+            color: #111;
+            box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        .comic-bubble::after {
+            content: "";
+            position: absolute;
+            bottom: -14px;
+            left: 36px;
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 14px solid #111;
+        }
+
+        .comic-bubble::before {
+            content: "";
+            position: absolute;
+            bottom: -9px;
+            left: 39px;
+            width: 0;
+            height: 0;
+            border-left: 9px solid transparent;
+            border-right: 9px solid transparent;
+            border-top: 11px solid #fff;
+            z-index: 1;
+        }
+
+        .comic-bubble strong {
+            color: #c62828;
+        }
+
+        .comic-narration {
+            padding: 14px 16px;
+            background: #fffde7;
+            border: 3px dashed #111;
+            font-family: 'Comic Sans MS', 'Segoe UI', cursive;
+            font-size: clamp(1rem, 2.5vw, 1.15rem);
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .comic-goal {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            border: 3px solid #111;
+            background: linear-gradient(135deg, #e8f5e9, #fff9c4);
+        }
+
+        .comic-ball {
+            flex-shrink: 0;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 30% 30%, #fff 0%, #ddd 40%, #bbb 100%);
+            border: 3px solid #333;
+            position: relative;
+        }
+
+        .comic-ball::after {
+            content: "⚽";
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .comic-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 18px;
+            gap: 12px;
+        }
+
+        .comic-step {
+            font-family: 'Comic Sans MS', 'Segoe UI', cursive;
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        #comicNext,
+        #comicStart {
+            padding: 14px 32px;
+            border: 3px solid #111;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #7cb342 0%, #558b2f 100%);
+            color: #fff;
+            font-family: 'Comic Sans MS', 'Segoe UI', cursive;
+            font-size: 1.15rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 #111;
+            transition: transform 0.1s;
+        }
+
+        #comicNext:hover,
+        #comicStart:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0 #111;
+        }
+
+        #comicNext:active,
+        #comicStart:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #111;
+        }
+
+        #comicStart {
+            display: none;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        #musicToggle {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            z-index: 30;
+            display: none;
+            padding: 10px 16px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            background: rgba(20, 30, 40, 0.72);
+            color: #fff;
+            font-size: 0.9rem;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+        }
+
+        #musicToggle.visible {
+            display: block;
+        }
+
+        #musicToggle:hover {
+            background: rgba(30, 45, 60, 0.85);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="startMenu">
+        <h1>Привет! Это игра про мальчика Богданчика</h1>
+        <p>чтобы начать играть нажми на ебучую кнопку ниже</p>
+        <button id="startBtn" type="button">вперед</button>
+    </div>
+
+    <div id="comicIntro" class="hidden">
+        <div class="comic-book">
+            <h2 class="comic-title">История Богданчика</h2>
+
+            <div class="comic-panel active" data-step="0">
+                <div class="comic-photo-wrap">
+                    <img src="assets/bogdan-before.png" alt="Богданчик">
+                </div>
+                <div class="comic-narration">
+                    Жил-был мальчик по имени <strong>Богданчик</strong>. Обычный парень. Любил футбол, друзей и вкусно поесть.
+                </div>
+            </div>
+
+            <div class="comic-panel" data-step="1">
+                <div class="comic-photo-wrap">
+                    <img src="assets/bogdan-before.png" alt="Богданчик">
+                </div>
+                <div class="comic-bubble">
+                    «Я же играю за <strong>ФК Заря</strong>! Мяч — моя стихия! Всё под контролем!»
+                </div>
+            </div>
+
+            <div class="comic-panel" data-step="2">
+                <div class="comic-photo-wrap">
+                    <img src="assets/bogdan-before.png" alt="Богданчик" style="transform: scale(1.08);">
+                </div>
+                <div class="comic-bubble">
+                    «Но за зиму я немного… <strong>поправился</strong>. Шорты стали тесные. Зеркало молчит, но осуждает.»
+                </div>
+            </div>
+
+            <div class="comic-panel" data-step="3">
+                <div class="comic-goal">
+                    <div class="comic-ball"></div>
+                    <div class="comic-bubble" style="flex: 1;">
+                        Тренер сказал: «Хочешь в форму — <strong>бегай</strong> и <strong>собирай футбольные мячи</strong> на поле! Каждый мяч — минус калория, плюс уважение!»
+                    </div>
+                </div>
+            </div>
+
+            <div class="comic-panel" data-step="4">
+                <div class="comic-narration" style="text-align: center; font-size: 1.2rem;">
+                    🏃‍♂️ Помоги Богданчику вернуть форму!<br><br>
+                    Бегай, прыгай, собирай мячи — и однажды он станет <strong>накачанным легендарным Богданчиком</strong>!<br>
+                    <span style="font-size: 0.9rem; color: #666;">(финальная картинка — скоро 👀)</span>
+                </div>
+                <button id="comicStart" type="button">Погнали на тренировку!</button>
+            </div>
+
+            <div class="comic-controls">
+                <span class="comic-step" id="comicStepLabel">1 / 5</span>
+                <button id="comicNext" type="button">Далее →</button>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <audio id="bgMusic" loop preload="auto">
+        <source src="assets/bangarang.mp3" type="audio/mpeg">
+    </audio>
+    <button id="musicToggle" type="button" title="Музыка вкл/выкл">🔊 Музыка</button>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+
+        let score = 0;
+        let currentLevel = 0;
+        let lastTime = performance.now();
+        let globalTime = 0;
+        let gameStarted = false;
+        let gameLoopRunning = false;
+
+        // Физика (Проверенная высота прыжка)
+        const BASE_GRAVITY = 1350;       
+        const JUMP_FORCE = -1150;        
+        const ACCELERATION = 3500;       
+        const FRICTION = 0.001;          
+        const MAX_SPEED = 650;           
+
+        const player = {
+            x: 100,
+            y: 0,
+            width: 130,   
+            height: 170, 
+            velX: 0,
+            velY: 0,
+            jumping: false,
+            grounded: false,
+            facingRight: true
+        };
+
+        const playerImg = new Image();
+        playerImg.src = 'assets/bogdan-before.png';
+
+        const bgImage = new Image();
+        bgImage.src = 'assets/level-bg.png';
+        let bgImageLoaded = false;
+        bgImage.onload = () => { bgImageLoaded = true; };
+
+        const bgMusic = document.getElementById("bgMusic");
+        const musicToggle = document.getElementById("musicToggle");
+        let musicPlaying = false;
+
+        function startMusic() {
+            bgMusic.volume = 0.45;
+            bgMusic.play().then(() => {
+                musicPlaying = true;
+                musicToggle.textContent = "🔊 Музыка";
+            }).catch(() => {
+                musicToggle.textContent = "🔇 Нет файла";
+            });
+        }
+
+        function toggleMusic() {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                musicPlaying = true;
+                musicToggle.textContent = "🔊 Музыка";
+            } else {
+                bgMusic.pause();
+                musicPlaying = false;
+                musicToggle.textContent = "🔇 Тишина";
+            }
+        }
+
+        musicToggle.addEventListener("click", toggleMusic);
+
+        const keys = {};
+
+        function getGroundY() {
+            return canvas.height - 110;
+        }
+
+        const levels = [
+            {
+                getPlatforms: (W, H) => [
+                    { x: W * 0.15, y: H * 0.70, width: 420, height: 55 },
+                    { x: W * 0.52, y: H * 0.54, width: 440, height: 55 }
+                ],
+                getCoins: (W, H) => [
+                    { x: W * 0.22, y: H * 0.58, collected: false },
+                    { x: W * 0.32, y: H * 0.58, collected: false },
+                    { x: W * 0.60, y: H * 0.42, collected: false },
+                    { x: W * 0.70, y: H * 0.42, collected: false }
+                ]
+            },
+            {
+                getPlatforms: (W, H) => [
+                    { x: W * 0.10, y: H * 0.72, width: 360, height: 55 },
+                    { x: W * 0.40, y: H * 0.56, width: 360, height: 55 },
+                    { x: W * 0.70, y: H * 0.42, width: 360, height: 55 }
+                ],
+                getCoins: (W, H) => [
+                    { x: W * 0.18, y: H * 0.60, collected: false },
+                    { x: W * 0.48, y: H * 0.44, collected: false },
+                    { x: W * 0.78, y: H * 0.30, collected: false }
+                ]
+            }
+        ];
+
+        let activePlatforms = [];
+        let activeCoins = [];
+        let flowers = [];
+        let clouds = [];
+        let mountains = [];
+        let backgroundTrees = [];
+
+        function generateEnvironment() {
+            flowers = []; clouds = []; mountains = []; backgroundTrees = [];
+            const W = canvas.width;
+            const H = canvas.height;
+            const groundY = getGroundY();
+
+            // Генерация гор (3 слоя для глубины)
+            for(let layer = 0; layer < 3; layer++) {
+                let count = 4 + layer * 2;
+                let layerPics = [];
+                let color = layer === 0 ? '#54788a' : (layer === 1 ? '#3d5a69' : '#2b414d');
+                for(let i = 0; i <= count; i++) {
+                    layerPics.push({
+                        x: (W / count) * i + (Math.random() - 0.5) * (W / count),
+                        y: H * 0.2 + layer * 60 + Math.random() * 80,
+                        h: 180 + (2 - layer) * 100 + Math.random() * 100
+                    });
+                }
+                mountains.push({ pics: layerPics, color: color });
+            }
+
+            // Дальний лес
+            for(let i = 0; i < W; i += 40) {
+                backgroundTrees.push({
+                    x: i + Math.random() * 20,
+                    y: groundY - 20 - Math.random() * 30,
+                    h: 50 + Math.random() * 60,
+                    w: 20 + Math.random() * 15
+                });
+            }
+
+            // Цветы на ближнем лугу
+            for(let i = 0; i < 70; i++) {
+                flowers.push({
+                    x: Math.random() * W,
+                    y: groundY + 20 + Math.random() * 80,
+                    size: 5 + Math.random() * 6,
+                    color: ['#ffffff', '#ffeb3b', '#ff4081', '#b388ff', '#ff8a80'][Math.floor(Math.random() * 5)]
+                });
+            }
+
+            // Облака
+            for(let i = 0; i < 6; i++) {
+                clouds.push({
+                    x: Math.random() * W,
+                    y: H * 0.03 + Math.random() * (H * 0.18),
+                    speed: 8 + Math.random() * 12,
+                    size: 50 + Math.random() * 40
+                });
+            }
+        }
+
+        function loadLevel() {
+            const W = canvas.width;
+            const H = canvas.height;
+            
+            // Если вышли за пределы массива уровней, зацикливаем
+            let lvlData = levels[currentLevel % levels.length];
+            
+            activePlatforms = [
+                ...lvlData.getPlatforms(W, H),
+                { x: -50, y: getGroundY(), width: W + 100, height: 150, isGround: true }
+            ];
+            activeCoins = lvlData.getCoins(W, H);
+            
+            player.x = 100;
+            player.y = getGroundY() - player.height;
+            player.velX = 0;
+            player.velY = 0;
+        }
+
+        generateEnvironment();
+        loadLevel();
+
+        window.addEventListener("resize", () => { resizeCanvas(); generateEnvironment(); loadLevel(); });
+        window.addEventListener("keydown", (e) => {
+            keys[e.code] = true;
+            if (e.code === "KeyM" && gameStarted) toggleMusic();
+        });
+        window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+        function update(dt) {
+            if (!gameStarted) return;
+            if (dt > 0.1) dt = 0.1;
+            globalTime += dt;
+
+            clouds.forEach(cloud => {
+                cloud.x += cloud.speed * dt;
+                if(cloud.x > canvas.width + 200) cloud.x = -200;
+            });
+
+            if (keys["ArrowLeft"] || keys["KeyA"]) {
+                player.velX -= ACCELERATION * dt;
+                player.facingRight = false;
+            }
+            if (keys["ArrowRight"] || keys["KeyD"]) {
+                player.velX += ACCELERATION * dt;
+                player.facingRight = true;
+            }
+
+            player.velX *= Math.pow(FRICTION, dt);
+            if (player.velX > MAX_SPEED) player.velX = MAX_SPEED;
+            if (player.velX < -MAX_SPEED) player.velX = -MAX_SPEED;
+
+            player.velY += BASE_GRAVITY * dt;
+            player.grounded = false;
+
+            player.x += player.velX * dt;
+            player.y += player.velY * dt;
+
+            for (let i = 0; i < activePlatforms.length; i++) {
+                let dir = colCheck(player, activePlatforms[i]);
+                if (dir === "l" || dir === "r") {
+                    player.velX = 0;
+                } else if (dir === "b") {
+                    player.grounded = true;
+                    player.jumping = false;
+                    player.velY = 0;
+                } else if (dir === "t") {
+                    player.velY = 0;
+                }
+            }
+
+            if ((keys["ArrowUp"] || keys["Space"] || keys["KeyW"]) && !player.jumping && player.grounded) {
+                player.jumping = true;
+                player.grounded = false;
+                player.velY = JUMP_FORCE; 
+            }
+
+            if (player.x < 0) player.x = 0;
+            if (player.x > canvas.width - player.width) player.x = canvas.width - player.width;
+            
+            if (player.y > canvas.height) {
+                player.x = 100;
+                player.y = getGroundY() - player.height;
+                player.velX = 0;
+                player.velY = 0;
+            }
+
+            activeCoins.forEach(coin => {
+                if (!coin.collected) {
+                    let distX = (player.x + player.width/2) - coin.x;
+                    let distY = (player.y + player.height/2) - coin.y;
+                    let distance = Math.sqrt(distX * distX + distY * distY);
+
+                    if (distance < player.width/2 + 15) {
+                        coin.collected = true;
+                        score++;
+                        checkNextLevel();
+                    }
+                }
+            });
+        }
+
+        function colCheck(shapeA, shapeB) {
+            let vX = (shapeA.x + (shapeA.width / 2)) - (shapeB.x + (shapeB.width / 2)),
+                vY = (shapeA.y + (shapeA.height / 2)) - (shapeB.y + (shapeB.height / 2)),
+                hWidths = (shapeA.width / 2) + (shapeB.width / 2),
+                hHeights = (shapeA.height / 2) + (shapeB.height / 2),
+                colDir = null;
+
+            if (Math.abs(vX) < hWidths && Math.abs(vY) < hHeights) {
+                let oX = hWidths - Math.abs(vX),
+                    oY = hHeights - Math.abs(vY);
+                if (oX >= oY) {
+                    if (vY > 0) { colDir = "t"; shapeA.y += oY; } 
+                    else { colDir = "b"; shapeA.y -= oY; }
+                } else {
+                    if (vX > 0) { colDir = "l"; shapeA.x += oX; } 
+                    else { colDir = "r"; shapeA.x -= oX; }
+                }
+            }
+            return colDir;
+        }
+
+        function checkNextLevel() {
+            if (activeCoins.every(c => c.collected)) {
+                currentLevel++;
+                setTimeout(() => { loadLevel(); }, 300);
+            }
+        }
+
+        // Высокодетализированный футбольный мяч в золотом свечении
+        // 1. Создаем объект изображения и переменную для проверки готовности
+const ballImg = new Image();
+ballImg.src = 'assets/soccer_ball.png';
+let isImgLoaded = false;
+ballImg.onload = () => { isImgLoaded = true; };
+
+function drawSoccerBall(x, y, radius) {
+    ctx.save();
+    const displayRadius = radius * 1.5;
+    const spin = globalTime * 2;
+
+    const aura = ctx.createRadialGradient(x, y, displayRadius * 0.4, x, y, displayRadius * 2.2);
+    aura.addColorStop(0, "rgba(255, 215, 0, 0.45)");
+    aura.addColorStop(0.6, "rgba(255, 140, 0, 0.12)");
+    aura.addColorStop(1, "rgba(255, 140, 0, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(x, y, displayRadius * 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(spin);
+
+    if (isImgLoaded) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(ballImg, -displayRadius, -displayRadius, displayRadius * 2, displayRadius * 2);
+    } else {
+        const ballShade = ctx.createRadialGradient(-displayRadius * 0.3, -displayRadius * 0.3, displayRadius * 0.1, 0, 0, displayRadius);
+        ballShade.addColorStop(0, "#ffffff");
+        ballShade.addColorStop(0.7, "#e8e8e8");
+        ballShade.addColorStop(1, "#bdbdbd");
+        ctx.fillStyle = ballShade;
+        ctx.beginPath();
+        ctx.arc(0, 0, displayRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#1a1a1a";
+        for (let i = 0; i < 5; i++) {
+            const angle = (i / 5) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(angle) * displayRadius * 0.35, Math.sin(angle) * displayRadius * 0.35);
+            for (let j = 0; j < 5; j++) {
+                const a = angle + (j / 5) * Math.PI * 2 * 0.4;
+                ctx.lineTo(Math.cos(a) * displayRadius * 0.85, Math.sin(a) * displayRadius * 0.85);
+            }
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        ctx.strokeStyle = "rgba(0,0,0,0.15)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, displayRadius, 0, Math.PI * 2);
+        ctx.stroke();
+    }
+    ctx.restore();
+    ctx.restore();
+}
+
+        function drawBackground(W, H, groundY) {
+            if (bgImageLoaded) {
+                const imgRatio = bgImage.width / bgImage.height;
+                const canvasRatio = W / H;
+                let drawW, drawH, drawX, drawY;
+                const parallax = (player.x / W - 0.5) * 40;
+
+                if (imgRatio > canvasRatio) {
+                    drawH = H;
+                    drawW = H * imgRatio;
+                } else {
+                    drawW = W;
+                    drawH = W / imgRatio;
+                }
+                drawX = (W - drawW) / 2 - parallax;
+                drawY = (H - drawH) / 2;
+
+                ctx.save();
+                ctx.filter = "brightness(1.05) saturate(1.15)";
+                ctx.drawImage(bgImage, drawX, drawY, drawW, drawH);
+                ctx.restore();
+
+                const haze = ctx.createLinearGradient(0, groundY - 120, 0, groundY + 40);
+                haze.addColorStop(0, "rgba(255, 255, 255, 0)");
+                haze.addColorStop(0.5, "rgba(180, 220, 160, 0.25)");
+                haze.addColorStop(1, "rgba(60, 90, 50, 0.55)");
+                ctx.fillStyle = haze;
+                ctx.fillRect(0, groundY - 120, W, H - groundY + 140);
+            } else {
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+                skyGrad.addColorStop(0, "#5eb3e8");
+                skyGrad.addColorStop(0.45, "#a8d8f0");
+                skyGrad.addColorStop(1, "#d4ece8");
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.fillStyle = "rgba(255,255,255,0.85)";
+                clouds.forEach(cloud => {
+                    ctx.beginPath();
+                    ctx.arc(cloud.x, cloud.y, cloud.size, 0, Math.PI * 2);
+                    ctx.arc(cloud.x + cloud.size * 0.7, cloud.y - cloud.size * 0.15, cloud.size * 0.75, 0, Math.PI * 2);
+                    ctx.arc(cloud.x + cloud.size * 1.3, cloud.y, cloud.size * 0.6, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                mountains.forEach(layer => {
+                    ctx.fillStyle = layer.color;
+                    ctx.beginPath();
+                    ctx.moveTo(0, groundY);
+                    ctx.lineTo(layer.pics[0].x, layer.pics[0].y);
+                    for (let i = 1; i < layer.pics.length; i++) {
+                        ctx.lineTo(layer.pics[i].x, layer.pics[i].y);
+                    }
+                    ctx.lineTo(W, groundY);
+                    ctx.closePath();
+                    ctx.fill();
+                });
+            }
+
+            ctx.fillStyle = "rgba(255, 248, 220, 0.12)";
+            const sunX = W * 0.82;
+            const sunY = H * 0.12;
+            const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 180);
+            sunGlow.addColorStop(0, "rgba(255, 240, 180, 0.35)");
+            sunGlow.addColorStop(1, "rgba(255, 240, 180, 0)");
+            ctx.fillStyle = sunGlow;
+            ctx.fillRect(0, 0, W, H);
+        }
+
+        function drawRealisticGround(p, W) {
+            ctx.save();
+
+            const soilGrad = ctx.createLinearGradient(0, p.y + 15, 0, p.y + p.height);
+            soilGrad.addColorStop(0, "#4a3220");
+            soilGrad.addColorStop(0.4, "#2e1e12");
+            soilGrad.addColorStop(1, "#1a1008");
+            ctx.fillStyle = soilGrad;
+            ctx.fillRect(p.x, p.y + 18, p.width, p.height);
+
+            for (let sx = p.x; sx < p.x + p.width; sx += 7) {
+                const seed = Math.sin(sx * 0.17) * 10000;
+                const n = seed - Math.floor(seed);
+                ctx.fillStyle = `rgba(${80 + n * 40 | 0}, ${50 + n * 30 | 0}, ${30 + n * 20 | 0}, 0.35)`;
+                ctx.fillRect(sx, p.y + 22 + n * 30, 3 + n * 4, 2);
+            }
+
+            const grassBase = ctx.createLinearGradient(0, p.y, 0, p.y + 30);
+            grassBase.addColorStop(0, "#6db344");
+            grassBase.addColorStop(0.5, "#4d9632");
+            grassBase.addColorStop(1, "#3a7828");
+            ctx.fillStyle = grassBase;
+            ctx.fillRect(p.x, p.y, p.width, 28);
+
+            for (let gx = p.x; gx < p.x + p.width + 8; gx += 5) {
+                const h = 10 + Math.sin(gx * 0.3 + p.y) * 4 + Math.cos(gx * 0.07) * 3;
+                const shade = 0.75 + Math.sin(gx * 0.2) * 0.25;
+                ctx.strokeStyle = `rgba(${Math.floor(70 * shade)}, ${Math.floor(140 * shade)}, ${Math.floor(45 * shade)}, 0.9)`;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(gx, p.y + 26);
+                ctx.quadraticCurveTo(gx + 2, p.y + 26 - h * 0.6, gx + 1, p.y + 26 - h);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = "rgba(200, 255, 150, 0.15)";
+            ctx.fillRect(p.x, p.y, p.width, 6);
+
+            ctx.restore();
+        }
+
+        function drawRealisticFlower(f) {
+            ctx.save();
+            ctx.strokeStyle = "#2e7d32";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(f.x, f.y + f.size);
+            ctx.lineTo(f.x, f.y + f.size * 3);
+            ctx.stroke();
+
+            ctx.fillStyle = f.color;
+            for (let i = 0; i < 5; i++) {
+                const angle = (i / 5) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.ellipse(
+                    f.x + Math.cos(angle) * f.size * 0.7,
+                    f.y + Math.sin(angle) * f.size * 0.5,
+                    f.size * 0.55, f.size * 0.4, angle, 0, Math.PI * 2
+                );
+                ctx.fill();
+            }
+            ctx.fillStyle = "#ffd54f";
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.size * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Проработанное деревянное бревно с текстурой, кольцами и растениями
+        function drawAdvancedLog(p) {
+            ctx.save();
+            
+            // 1. Мягкая объёмная тень под бревном на окружение
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = "rgba(10, 25, 5, 0.45)";
+            ctx.shadowOffsetY = 10;
+
+            // 2. Основной объёмный градиент бревна (цилиндрическая форма)
+            let logGrad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.height);
+            logGrad.addColorStop(0, "#7c5332");   // Светлый верх коры под солнцем
+            logGrad.addColorStop(0.3, "#5c3a21"); // Насыщенный коричневый
+            logGrad.addColorStop(0.7, "#422815"); // Тень к низу
+            logGrad.addColorStop(1, "#29180b");   // Самый тёмный стык
+            ctx.fillStyle = logGrad;
+            
+            ctx.beginPath();
+            ctx.roundRect(p.x, p.y, p.width, p.height, 12);
+            ctx.fill();
+            ctx.shadowColor = "transparent"; // Сбрасываем тень, чтобы не размывать текстуру
+
+            // 3. НАЛОЖЕНИЕ ПРОРАБОТАННОЙ ТЕКСТУРЫ КОРЫ (Волокна дерева)
+            // Мы используем псевдослучайные линии с разной прозрачностью для создания рельефа
+            ctx.save();
+            // Ограничиваем рисование текстуры строго рамками бревна
+            ctx.beginPath();
+            ctx.roundRect(p.x + 8, p.y, p.width - 16, p.height, 4);
+            ctx.clip();
+
+            // Слои продольных волокон коры
+            for (let ty = 6; ty < p.height; ty += 4) {
+                // Делаем чередование светлых и тёмных слоёв для создания бороздок
+                ctx.strokeStyle = (ty % 8 === 0) ? "rgba(41, 24, 11, 0.4)" : "rgba(140, 99, 68, 0.25)";
+                ctx.lineWidth = 1.5 + Math.sin(ty) * 0.5;
+                
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y + ty);
+                // Рисуем слегка волнистые линии вдоль всего бревна
+                for (let tx = p.x; tx <= p.x + p.width; tx += 30) {
+                    let wave = Math.sin(tx * 0.05 + ty) * 2;
+                    ctx.lineTo(tx, p.y + ty + wave);
+                }
+                ctx.stroke();
+            }
+
+            // 4. ГЛУБОКИЕ ТРЕЩИНЫ С ЭФФЕКТОМ ОБЪЁМА (Свет и Тень в расколе)
+            let crackPositions = [p.width * 0.2, p.width * 0.45, p.width * 0.75];
+            crackPositions.forEach((cx, idx) => {
+                let startX = p.x + cx;
+                let lengthY = p.height * (0.5 + (idx % 2) * 0.25); // Разная глубина трещин
+                
+                // Тень внутри трещины (глубина)
+                ctx.strokeStyle = "rgba(20, 10, 5, 0.85)";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(startX, p.y + 4);
+                ctx.quadraticCurveTo(startX + 12, p.y + lengthY * 0.5, startX - 5, p.y + lengthY);
+                ctx.stroke();
+
+                // Подсветка края трещины (блик от солнца, создающий 3D эффект)
+                ctx.strokeStyle = "rgba(235, 190, 150, 0.35)";
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(startX + 2.5, p.y + 4);
+                ctx.quadraticCurveTo(startX + 14.5, p.y + lengthY * 0.5, startX - 2.5, p.y + lengthY);
+                ctx.stroke();
+            });
+            ctx.restore(); // Убираем ограничение клиппинга
+
+            // 5. ТОРЦЕВЫЕ СПИЛЫ (Прорисованные годовые кольца)
+            const drawSlice = (thicknessX, isLeft) => {
+                let centerX = isLeft ? p.x + 5 : p.x + p.width - 5;
+                let radiusX = 8;
+                let radiusY = p.height / 2 - 4;
+
+                // Основа спила
+                ctx.fillStyle = "#dba669";
+                ctx.strokeStyle = "#422815";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath(); 
+                ctx.ellipse(centerX, p.y + p.height/2, radiusX, radiusY, 0, 0, Math.PI * 2); 
+                ctx.fill(); 
+                ctx.stroke();
+
+                // Годовые кольца внутри спила
+                ctx.strokeStyle = "rgba(92, 58, 33, 0.6)";
+                ctx.lineWidth = 1.2;
+                for (let r = 0.2; r < 0.9; r += 0.25) {
+                    ctx.beginPath();
+                    ctx.ellipse(centerX, p.y + p.height/2, radiusX * r, radiusY * r, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                
+                // Маленькая трещина на спиле к центру
+                ctx.strokeStyle = "#422815";
+                ctx.beginPath();
+                ctx.moveTo(centerX, p.y + p.height/2);
+                ctx.lineTo(centerX + (isLeft ? 4 : -4), p.y + p.height/2 + 10);
+                ctx.stroke();
+            };
+            drawSlice(8, true);  // Левый срез
+            drawSlice(8, false); // Правый срез
+
+            // 6. ПУШИСТЫЙ МХОВЫЙ КОВЕР (Многослойный, как на концепт-арте)
+            ctx.fillStyle = "#558b2f"; // 1 слой: Тёмный базовый мох
+            ctx.beginPath(); ctx.roundRect(p.x - 4, p.y - 5, p.width + 8, 18, 6); ctx.fill();
+            
+            ctx.fillStyle = "#8bc34a"; // 2 слой: Яркий мох
+            ctx.beginPath(); ctx.roundRect(p.x - 2, p.y - 5, p.width + 4, 12, 5); ctx.fill();
+
+            ctx.fillStyle = "#c5e1a5"; // 3 слой: Световые блики на мху сверху
+            ctx.beginPath(); ctx.roundRect(p.x, p.y - 5, p.width, 5, 3); ctx.fill();
+
+            // Округлые свисающие кусочки мха по нижнему краю
+            ctx.fillStyle = "#558b2f";
+            for (let mx = p.x + 8; mx < p.x + p.width - 5; mx += 14) {
+                let mossH = 10 + Math.sin(mx) * 4; // Неровная высота
+                ctx.beginPath();
+                ctx.arc(mx, p.y + 10, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 7. СВИСАЮЩИЕ ЛИАНЫ И ЛИСТЬЯ ПАПОРОТНИКА
+            ctx.fillStyle = "#33691e";
+            for (let lx = p.x + 40; lx < p.x + p.width - 20; lx += 90) {
+                ctx.beginPath();
+                ctx.moveTo(lx, p.y + 10);
+                // Закруглённый лист папоротника
+                ctx.quadraticCurveTo(lx + 10, p.y + 25, lx + 5, p.y + 38);
+                ctx.quadraticCurveTo(lx - 5, p.y + 20, lx - 4, p.y + 10);
+                ctx.fill();
+
+                // Маленький соседний листочек
+                ctx.beginPath();
+                ctx.moveTo(lx + 5, p.y + 10);
+                ctx.quadraticCurveTo(lx + 15, p.y + 20, lx + 18, p.y + 28);
+                ctx.quadraticCurveTo(lx + 5, p.y + 18, lx + 2, p.y + 10);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+        
+
+        // Резная деревянная панель с рамками и виньетками
+        function drawArtWoodPanel(x, y, width, height, text) {
+            ctx.save();
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
+            ctx.shadowOffsetY = 6;
+
+            // Корпус доски
+            ctx.fillStyle = "#543317";
+            ctx.strokeStyle = "#2b1808";
+            ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.roundRect(x, y, width, height, 8); ctx.fill(); ctx.stroke();
+            ctx.shadowColor = "transparent";
+
+            // Внутреннее тиснение/рамка
+            ctx.strokeStyle = "#8c582c";
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(x + 8, y + 8, width - 16, height - 16, 4); ctx.stroke();
+
+            // Угловые заклепки/узоры
+            ctx.fillStyle = "#b58750";
+            let pads = [14, height - 14];
+            pads.forEach(py => {
+                ctx.beginPath(); ctx.arc(x + 14, y + py, 3, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(x + width - 14, y + py, 3, 0, Math.PI*2); ctx.fill();
+            });
+
+            // Текст
+            ctx.fillStyle = "#ebd2b0"; // Цвет слоновой кости / винтажный
+            ctx.font = "bold 22px 'Georgia', serif"; 
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.shadowColor = "rgba(0,0,0,0.8)";
+            ctx.shadowBlur = 4;
+            ctx.shadowOffsetY = 2;
+            ctx.fillText(text, x + width / 2, y + height / 2);
+
+            ctx.restore();
+        }
+
+        function draw() {
+            const W = canvas.width;
+            const H = canvas.height;
+            const groundY = getGroundY();
+            ctx.clearRect(0, 0, W, H);
+
+            drawBackground(W, H, groundY);
+
+            if (!bgImageLoaded) {
+                ctx.fillStyle = "#385e38";
+                backgroundTrees.forEach(t => {
+                    ctx.beginPath();
+                    ctx.moveTo(t.x, t.y);
+                    ctx.lineTo(t.x - t.w, t.y + t.h);
+                    ctx.lineTo(t.x + t.w, t.y + t.h);
+                    ctx.closePath();
+                    ctx.fill();
+                });
+            }
+
+            activePlatforms.forEach(p => {
+                if (p.isGround) {
+                    drawRealisticGround(p, W);
+                    return;
+                }
+                drawAdvancedLog(p);
+            });
+
+            flowers.forEach(drawRealisticFlower);
+
+            activeCoins.forEach(coin => {
+                if (!coin.collected) {
+                    const bob = Math.sin(globalTime * 4 + coin.x * 0.01) * 4;
+                    drawSoccerBall(coin.x, coin.y + bob, 24);
+                }
+            });
+
+            ctx.save();
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            if (!player.facingRight) {
+                ctx.translate(player.x + player.width, player.y);
+                ctx.scale(-1, 1);
+                ctx.drawImage(playerImg, 0, 0, player.width, player.height);
+            } else {
+                ctx.drawImage(playerImg, player.x, player.y, player.width, player.height);
+            }
+            ctx.restore();
+
+            const vignette = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.85);
+            vignette.addColorStop(0, "rgba(0,0,0,0)");
+            vignette.addColorStop(1, "rgba(0,0,0,0.18)");
+            ctx.fillStyle = vignette;
+            ctx.fillRect(0, 0, W, H);
+
+            drawArtWoodPanel(35, 35, 250, 65, `УРОВЕНЬ: ${currentLevel + 1} / 5`);
+            drawArtWoodPanel(W - 285, 35, 250, 65, `МЯЧИ: ${score}`);
+
+            ctx.fillStyle = "rgba(28, 18, 10, 0.82)";
+            ctx.beginPath(); ctx.roundRect(W * 0.5 - 280, H - 50, 560, 36, 10); ctx.fill();
+            ctx.fillStyle = "#ebd2b0";
+            ctx.font = "16px 'Segoe UI', sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("Управление: WASD / Стрелочки / Пробел для прыжка", W * 0.5, H - 27);
+        }
+
+        function gameLoop(currentTime) {
+            let dt = (currentTime - lastTime) / 1000;
+            lastTime = currentTime;
+
+            update(dt);
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function startGame() {
+            if (gameStarted) return;
+            gameStarted = true;
+
+            document.getElementById("startMenu").classList.add("hidden");
+            document.getElementById("comicIntro").classList.add("hidden");
+            canvas.classList.add("visible");
+
+            score = 0;
+            currentLevel = 0;
+            loadLevel();
+            lastTime = performance.now();
+
+            if (!gameLoopRunning) {
+                gameLoopRunning = true;
+                requestAnimationFrame(gameLoop);
+            }
+
+            musicToggle.classList.add("visible");
+            startMusic();
+        }
+
+        const comicPanels = Array.from(document.querySelectorAll(".comic-panel"));
+        const comicIntro = document.getElementById("comicIntro");
+        const comicNextBtn = document.getElementById("comicNext");
+        const comicStartBtn = document.getElementById("comicStart");
+        const comicStepLabel = document.getElementById("comicStepLabel");
+        let comicStep = 0;
+
+        function showComicPanel(step) {
+            comicStep = step;
+            comicPanels.forEach((panel, i) => {
+                panel.classList.toggle("active", i === step);
+            });
+            comicStepLabel.textContent = `${step + 1} / ${comicPanels.length}`;
+
+            const isLast = step === comicPanels.length - 1;
+            comicNextBtn.style.display = isLast ? "none" : "inline-block";
+            comicStartBtn.style.display = isLast ? "block" : "none";
+            document.querySelector(".comic-controls").style.display = isLast ? "none" : "flex";
+        }
+
+        function showComic() {
+            document.getElementById("startMenu").classList.add("hidden");
+            comicIntro.classList.remove("hidden");
+            showComicPanel(0);
+        }
+
+        comicNextBtn.addEventListener("click", () => {
+            if (comicStep < comicPanels.length - 1) {
+                showComicPanel(comicStep + 1);
+            }
+        });
+
+        comicStartBtn.addEventListener("click", startGame);
+
+        document.getElementById("startBtn").addEventListener("click", showComic);
+    </script>
+</body>
+</html>
